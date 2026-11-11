@@ -23,7 +23,7 @@
     "capm",
     "visualization"
   ],
-  "author": "Jarwis",
+  "author": "Jarvis",
   "license": "ISC",
   "dependencies": {
     "mysql2": "^3.14.1",

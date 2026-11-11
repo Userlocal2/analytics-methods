@@ -43,6 +43,27 @@
       <div id="sourceStatus" class="source-status"></div>
     </section>
 
+    <section class="card controls-card">
+      <h2>Live data для JS (WebSocket)</h2>
+      <p>Прямое получение real-time данных в браузере через Binance WebSocket. Подходит для демо, быстрого мониторинга и дальнейшей интеграции в JS-код.</p>
+      <div class="controls-grid">
+        <label>Symbol <input id="wsSymbolInput" value="btcusdt" /></label>
+        <label>Max points <input id="wsMaxPointsInput" type="number" min="10" max="500" value="60" /></label>
+      </div>
+      <div class="controls-row buttons-row">
+        <button id="startWsButton">Старт WebSocket</button>
+        <button id="stopWsButton" class="secondary-button">Стоп</button>
+      </div>
+      <div id="wsStatus" class="source-status">WebSocket не запущен</div>
+      <div id="wsMetrics" class="inline-metrics live-metrics">
+        <div class="mini"><div class="label">Last price</div><div id="wsLastPrice" class="value">—</div></div>
+        <div class="mini"><div class="label">Trades received</div><div id="wsTradeCount" class="value">0</div></div>
+        <div class="mini"><div class="label">Last quantity</div><div id="wsLastQuantity" class="value">—</div></div>
+        <div class="mini"><div class="label">Last update</div><div id="wsLastUpdate" class="value">—</div></div>
+      </div>
+      <canvas id="livePriceChart"></canvas>
+    </section>
+
     <section id="summary" class="grid"></section>
 
     <section class="card">

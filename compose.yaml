@@ -5,4 +5,6 @@ services:
     container_name: analytics-methods
     ports:
       - "3000:3000"
+    volumes:
+      - ./config/access.yml:/app/config/access.yml:ro
     restart: unless-stopped

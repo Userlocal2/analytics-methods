@@ -36,14 +36,14 @@
 Локально без контейнера:
 
 ```bash
-cd /root/.openclaw/workspace/projects/analytics-methods
+cd /var/www/analytics-methods
 npm start
 ```
 
 Через Docker Compose:
 
 ```bash
-cd /root/.openclaw/workspace/projects/analytics-methods
+cd /var/www/analytics-methods
 docker compose up -d
 ```
 
@@ -86,6 +86,15 @@ docker compose run --rm analytics-methods npm test
 
 Примечание: Yahoo иногда отвечает `429 Too Many Requests`, тогда проект использует кэш, если он уже есть.
 
+Для real-time потока прямо в браузере на JavaScript:
+
+- используй блок `Live data для JS (WebSocket)`
+- укажи symbol, например `btcusdt` или `ethusdt`
+- нажми `Старт WebSocket`
+- приложение подключится к Binance WebSocket и начнёт обновлять live price chart без перезагрузки страницы
+
+Важно: это именно browser-side JS через WebSocket. Для акций такой real-time обычно требует отдельный платный провайдер/API.
+
 Для вывода чистого JSON-анализа:
 
 ```bash
@@ -97,7 +106,7 @@ npm run analyze
 Проект автоматически читает файл:
 
 ```bash
-/root/.openclaw/workspace/projects/analytics-methods/config/access.yml
+/var/www/analytics-methods/config/access.yml
 ```
 
 Формат:

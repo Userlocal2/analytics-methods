@@ -1,4 +1,8 @@
 let chartInstances = [];
+let liveChart = null;
+let liveSocket = null;
+let liveTradeCount = 0;
+let liveDataPoints = [];
 
 async function loadAccessMeta() {
   const response = await fetch('/api/access');
@@ -50,7 +54,6 @@ function buildQuery() {
       if (value) params.set(key, value);
     });
   }
-
 
   return `/api/analysis?${params.toString()}`;
 }
@@ -331,11 +334,131 @@ function syncSourceControls() {
   document.getElementById('marketApiControls').classList.toggle('hidden', mode !== 'market-api');
 }
 
+function setWsStatus(message, isError = false) {
+  const element = document.getElementById('wsStatus');
+  element.textContent = message;
+  element.classList.toggle('error-text', isError);
+}
+
+function resetLiveMetrics() {
+  liveTradeCount = 0;
+  liveDataPoints = [];
+  document.getElementById('wsLastPrice').textContent = '—';
+  document.getElementById('wsTradeCount').textContent = '0';
+  document.getElementById('wsLastQuantity').textContent = '—';
+  document.getElementById('wsLastUpdate').textContent = '—';
+}
+
+function ensureLiveChart() {
+  if (liveChart) return liveChart;
+  liveChart = new Chart(document.getElementById('livePriceChart'), {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'Live price',
+        data: [],
+        borderColor: '#38bdf8',
+        backgroundColor: 'rgba(56, 189, 248, 0.15)',
+        tension: 0.2
+      }]
+    },
+    options: {
+      animation: false,
+      responsive: true,
+      scales: {
+        x: {
+          ticks: {
+            maxRotation: 0,
+            autoSkip: true
+          }
+        }
+      }
+    }
+  });
+  return liveChart;
+}
+
+function stopLiveStream() {
+  if (liveSocket) {
+    liveSocket.onopen = null;
+    liveSocket.onmessage = null;
+    liveSocket.onerror = null;
+    liveSocket.onclose = null;
+    liveSocket.close();
+    liveSocket = null;
+  }
+  setWsStatus('WebSocket остановлен');
+}
+
+function startLiveStream() {
+  stopLiveStream();
+  resetLiveMetrics();
+
+  const symbol = document.getElementById('wsSymbolInput').value.trim().toLowerCase();
+  const maxPoints = Math.max(10, Math.min(500, Number(document.getElementById('wsMaxPointsInput').value) || 60));
+
+  if (!symbol) {
+    setWsStatus('Укажи symbol для WebSocket', true);
+    return;
+  }
+
+  const chart = ensureLiveChart();
+  chart.data.labels = [];
+  chart.data.datasets[0].label = `${symbol.toUpperCase()} live price`;
+  chart.data.datasets[0].data = [];
+  chart.update();
+
+  const url = `wss://stream.binance.com:9443/ws/${encodeURIComponent(symbol)}@trade`;
+  setWsStatus(`Подключение к ${url}`);
+
+  liveSocket = new WebSocket(url);
+
+  liveSocket.onopen = () => {
+    setWsStatus(`WebSocket подключён: ${symbol.toUpperCase()} @trade`);
+  };
+
+  liveSocket.onmessage = (event) => {
+    const payload = JSON.parse(event.data);
+    const price = Number(payload.p);
+    const quantity = Number(payload.q);
+    const tradeTime = new Date(payload.T || Date.now());
+    const label = tradeTime.toLocaleTimeString('ru-RU');
+
+    if (!Number.isFinite(price)) return;
+
+    liveTradeCount += 1;
+    liveDataPoints.push({ label, price });
+    if (liveDataPoints.length > maxPoints) liveDataPoints.shift();
+
+    chart.data.labels = liveDataPoints.map((point) => point.label);
+    chart.data.datasets[0].data = liveDataPoints.map((point) => point.price);
+    chart.update();
+
+    document.getElementById('wsLastPrice').textContent = price.toFixed(price >= 100 ? 2 : 6);
+    document.getElementById('wsTradeCount').textContent = String(liveTradeCount);
+    document.getElementById('wsLastQuantity').textContent = Number.isFinite(quantity) ? quantity.toFixed(6) : '—';
+    document.getElementById('wsLastUpdate').textContent = tradeTime.toLocaleString('ru-RU');
+  };
+
+  liveSocket.onerror = () => {
+    setWsStatus(`Ошибка WebSocket для ${symbol.toUpperCase()}`, true);
+  };
+
+  liveSocket.onclose = () => {
+    if (!liveSocket) return;
+    setWsStatus(`WebSocket закрыт: ${symbol.toUpperCase()}`);
+    liveSocket = null;
+  };
+}
+
 document.querySelectorAll('input[name="sourceMode"]').forEach((input) => {
   input.addEventListener('change', syncSourceControls);
 });
 
 document.getElementById('reloadButton').addEventListener('click', load);
+document.getElementById('startWsButton').addEventListener('click', startLiveStream);
+document.getElementById('stopWsButton').addEventListener('click', stopLiveStream);
 
 syncSourceControls();
 load();

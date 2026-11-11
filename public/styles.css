@@ -116,3 +116,20 @@ button:hover {
   font-weight: bold;
   margin-top: 4px;
 }
+
+.secondary-button {
+  background: #334155;
+}
+.secondary-button:hover {
+  background: #475569;
+}
+.buttons-row {
+  align-items: end;
+}
+.live-metrics {
+  margin: 12px 0 16px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.error-text {
+  color: #fca5a5;
+}
