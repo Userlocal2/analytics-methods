@@ -33,17 +33,10 @@
 
 ## Запуск
 
-Локально без контейнера:
-
-```bash
-cd /var/www/analytics-methods
-npm start
-```
-
 Через Docker Compose:
 
 ```bash
-cd /var/www/analytics-methods
+cd analytics-methods
 docker compose up -d
 ```
 
@@ -53,16 +46,10 @@ docker compose up -d
 docker compose down
 ```
 
-Запустить тесты:
-
-```bash
-npm test
-```
-
 Запустить миграции:
 
 ```bash
-npm run migrate
+docker compose run --rm analytics-methods npm run migrate
 ```
 
 Запустить тесты в контейнере:
@@ -74,8 +61,12 @@ docker compose run --rm analytics-methods npm test
 Открыть в браузере:
 
 - <http://localhost:3000>
-- <http://192.168.0.188:3000>
-- <https://analytics.userlocal.app/>
+
+## Deployment inventory
+
+Real deployment addresses, host paths and runtime inventory are maintained exclusively
+in `/var/www/PROJECTS.yml`. The commands above are portable local-development examples;
+run application code, migrations and tests only inside containers.
 
 Чтобы загрузить реальные данные из Yahoo Finance:
 
@@ -98,7 +89,7 @@ docker compose run --rm analytics-methods npm test
 Для вывода чистого JSON-анализа:
 
 ```bash
-npm run analyze
+docker compose run --rm analytics-methods npm run analyze
 ```
 
 ## Доступы
@@ -106,7 +97,7 @@ npm run analyze
 Проект автоматически читает файл:
 
 ```bash
-/var/www/analytics-methods/config/access.yml
+config/access.yml
 ```
 
 Формат:
